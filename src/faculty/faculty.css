@@ -1,0 +1,12 @@
+.demo_logo {
+  height: 40px;
+  width: 40px;
+  border-radius: 100rem;
+  background-color: blue;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

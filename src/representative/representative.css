@@ -1,0 +1,22 @@
+.container {
+  padding-left: 40px;
+  padding-right: 40px;
+  margin-top: 30px;
+  margin-bottom: 30px;
+}
+
+.selection_container {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.availability_container {
+  margin-top: 30px;
+}
+
+.availability_card {
+  width: 30%;
+  margin-bottom: 30px;
+}
