@@ -8,6 +8,8 @@ interface Booking {
   classes: { className: string; classId: number }[];
 }
 
+type NotificationType = "success" | "info" | "warning" | "error";
+
 interface Room {
   roomId: number;
   roomNo: string;
@@ -22,7 +24,12 @@ type RoomAvailabilityProps = {
   rooms: Room[];
   selectedDate: string; // from parent DatePicker
   selectedPeriods: number[];
-  refreshRooms: () => Promise<void>; // from parent multi-select          // logged-in rep's classes
+  refreshRooms: () => Promise<void>;
+  openNotificationWithIcon: (
+    type: NotificationType,
+    message: string,
+    description: string
+  ) => void; // from parent multi-select          // logged-in rep's classes
 };
 
 export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
@@ -30,6 +37,7 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
   selectedDate,
   selectedPeriods,
   refreshRooms,
+  openNotificationWithIcon,
 }) => {
   const [bookingModal, setBookingModal] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
@@ -85,10 +93,18 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
       });
       setBookingModal(false);
       await refreshRooms();
-      // Optionally: refresh availability or show success notification
+      openNotificationWithIcon(
+        "success",
+        "Success",
+        "Booking added successfully!"
+      );
     } catch (error) {
       console.error(error);
-      // Optionally: show failure notification
+      openNotificationWithIcon(
+        "error",
+        "Error",
+        "Error occured in booking the respective room"
+      );
     }
   };
 
@@ -152,6 +168,10 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
                 type="primary"
                 disabled={availableCapacity === 0} // if fully booked
                 onClick={() => openBookingModal(room)}
+                className="custom-login-btn"
+                style={{
+                  fontWeight: 500,
+                }}
               >
                 Book
               </Button>

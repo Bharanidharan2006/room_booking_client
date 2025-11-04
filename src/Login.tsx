@@ -57,7 +57,14 @@ function Login() {
         bodyStyle={{ padding: "40px 30px" }}
       >
         <div style={{ textAlign: "center", marginBottom: "20px" }}>
-          <Title level={3} style={{ marginBottom: "10px" }}>
+          <Title
+            level={3}
+            style={{
+              marginBottom: "10px",
+              fontFamily: "DM Serif Display",
+              fontSize: "25px",
+            }}
+          >
             {role.charAt(0).toUpperCase() + role.slice(1)} Login
           </Title>
           <p style={{ color: "gray", margin: 0 }}>
@@ -77,8 +84,9 @@ function Login() {
             rules={[{ required: true, message: "Please enter your username" }]}
           >
             <Input
-              prefix={<UserOutlined style={{ color: "#1677ff" }} />}
+              prefix={<UserOutlined style={{ color: "#dea193" }} />}
               placeholder="Username"
+              className="login-input"
             />
           </Form.Item>
 
@@ -88,22 +96,19 @@ function Login() {
             rules={[{ required: true, message: "Please enter your password" }]}
           >
             <Input.Password
-              prefix={<LockOutlined style={{ color: "#1677ff" }} />}
+              prefix={<LockOutlined style={{ color: "#dea193" }} />}
               placeholder="Password"
+              className="login-input"
             />
           </Form.Item>
 
           <Form.Item style={{ marginTop: "30px" }}>
             <Button
-              type="primary"
               htmlType="submit"
               block
               size="large"
               loading={loading}
-              style={{
-                borderRadius: "8px",
-                backgroundColor: role === "faculty" ? "#1677ff" : "#52c41a",
-              }}
+              className="custom-login-btn"
             >
               Login
             </Button>

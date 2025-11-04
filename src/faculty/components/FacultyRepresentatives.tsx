@@ -38,7 +38,16 @@ const FacultyRepresentatives: React.FC<Props> = ({
   return (
     <Flex vertical style={{ gap: 16 }}>
       {faculty.representatives.map((rep) => (
-        <Card key={rep.repId} title="Representative" variant="borderless">
+        <Card
+          key={rep.repId}
+          title="Representative"
+          variant="borderless"
+          styles={{
+            title: {
+              fontFamily: "DM Serif Display",
+            },
+          }}
+        >
           <Descriptions column={{ xs: 1, sm: 1, md: 1, xl: 1, xxl: 1 }}>
             <Descriptions.Item label="Name">{rep.repName}</Descriptions.Item>
             <Descriptions.Item label="Roll No">{rep.rollNo}</Descriptions.Item>
@@ -75,6 +84,7 @@ const FacultyRepresentatives: React.FC<Props> = ({
                   )
                 );
             }}
+            className="custom-delete-btn"
           >
             Delete
           </Button>

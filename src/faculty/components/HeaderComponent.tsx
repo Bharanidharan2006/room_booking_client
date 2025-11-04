@@ -1,23 +1,26 @@
 import React from "react";
-import { Button, Layout } from "antd";
-const { Header, Footer, Content } = Layout;
+import logoUrl from "../../assets/logo.png";
 
 import "../faculty.css";
 import { useNavigate } from "react-router-dom";
 
-const HeaderComponent = ({ avatar }) => {
+const HeaderComponent = () => {
   const navigate = useNavigate();
   const handleLogout = () => {
     localStorage.removeItem("jwt");
-    navigate("/login", { replace: true });
+    navigate("/", { replace: true });
   };
   return (
-    <Header className="header">
-      <div className="demo_logo">{avatar && avatar[0]}</div>
-      <Button type="primary" onClick={() => handleLogout()}>
+    <nav className="min-h-20 flex justify-between pr-14 pl-14 items-center border-b-2 border-b-main">
+      <img src={logoUrl} alt="ceg_logo" className="w-16"></img>
+
+      <button
+        onClick={() => handleLogout()}
+        className="border-main py-3 px-6 border-2 rounded-lg font-medium text-sm hover:bg-main hover:text-white duration-200 ease-in-out cursor-pointer"
+      >
         Logout
-      </Button>
-    </Header>
+      </button>
+    </nav>
   );
 };
 

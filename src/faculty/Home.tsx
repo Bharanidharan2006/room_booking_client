@@ -8,6 +8,7 @@ import {
   Modal,
   Select,
   message,
+  DatePicker,
 } from "antd";
 import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
@@ -16,11 +17,13 @@ import HeaderComponent from "./components/HeaderComponent";
 import { useNavigate } from "react-router-dom";
 import FacultyRepresentatives from "./components/FacultyRepresentatives";
 
-const { Header, Content, Footer } = Layout;
-
 type NotificationType = "success" | "info" | "warning" | "error";
 
 const Context = React.createContext({ name: "Default" });
+const periodOptions = Array.from({ length: 8 }, (_, i) => ({
+  label: i + 1,
+  value: i + 1,
+}));
 
 export const Home = () => {
   const navigate = useNavigate();
@@ -51,6 +54,10 @@ export const Home = () => {
   >([]);
   const [selectedRoom, setSelectedRoom] = useState<number | null>(null);
   const [api, contextHolder] = notification.useNotification();
+  const [assessPeriodModal, setAssessPeriodModal] = useState(false);
+  const [periods, setPeriods] = useState<number[]>([]);
+  const [fromDate, setFromDate] = useState<string | null>(null);
+  const [toDate, setToDate] = useState<string | null>(null);
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -156,7 +163,6 @@ export const Home = () => {
         setUserId("");
         setPassword("");
         fetchFacultyData();
-        // Optionally: refresh the list of reps
       })
       .catch((err) => {
         console.error(err);
@@ -167,6 +173,8 @@ export const Home = () => {
         );
       });
   };
+
+  const handleAddAssessPeriodBookingAllowance = () => {};
 
   const handleAddClassroom = () => {
     if (!selectedRoom) {
@@ -215,200 +223,297 @@ export const Home = () => {
   return (
     <Context.Provider value={contextValue}>
       {contextHolder}
-      <Layout>
-        <HeaderComponent avatar={undefined} />
-        <Content>
-          <div style={{ marginTop: 30, marginBottom: 30, padding: "0 40px" }}>
-            {/* Faculty Info */}
-            <Descriptions
-              title="Faculty Info"
-              bordered
-              layout="horizontal"
-              column={{ xs: 1, sm: 1, md: 1, xl: 1, xxl: 1 }}
-            >
-              <Descriptions.Item label="Name">
-                {faculty && faculty.facultyName}
-              </Descriptions.Item>
-              {/* <Descriptions.Item label="Department">
+
+      <HeaderComponent />
+
+      <div style={{ marginTop: 30, marginBottom: 30, padding: "0 40px" }}>
+        {/* Faculty Info */}
+        <Descriptions
+          title="Faculty Info"
+          styles={{
+            title: {
+              fontSize: 22,
+              fontWeight: 700,
+              fontFamily: "DM Serif Display",
+            },
+            label: {
+              fontWeight: 600,
+              fontSize: 14,
+              color: "black",
+            },
+          }}
+          bordered
+          layout="horizontal"
+          column={{ xs: 1, sm: 1, md: 1, xl: 1, xxl: 1 }}
+        >
+          <Descriptions.Item label="Name">
+            {faculty && faculty.facultyName}
+          </Descriptions.Item>
+          {/* <Descriptions.Item label="Department">
               Department of Computer Science and Engineering
             </Descriptions.Item> */}
-              <Descriptions.Item label="Class">
-                {faculty && faculty.className}
+          <Descriptions.Item label="Class">
+            {faculty && faculty.className}
+          </Descriptions.Item>
+        </Descriptions>
+
+        {/* Representative Info */}
+        <h1
+          style={{
+            fontSize: 22,
+            fontWeight: 700,
+            fontFamily: "DM Serif Display",
+            marginTop: 20,
+          }}
+        >
+          Representative Info
+        </h1>
+        <Button
+          type="primary"
+          style={{
+            margin: "20px 0",
+            paddingTop: 20,
+            paddingBottom: 20,
+            paddingRight: 30,
+            paddingLeft: 30,
+            fontWeight: 500,
+          }}
+          onClick={() => setRepModal(true)}
+          disabled={
+            faculty && faculty.representatives.length >= 2 ? true : false
+          }
+          className="custom-login-btn"
+        >
+          Add Representative
+        </Button>
+
+        {faculty && (
+          <FacultyRepresentatives
+            faculty={faculty}
+            fetchFacultyData={fetchFacultyData}
+            openNotificationWithIcon={openNotificationWithIcon}
+          />
+        )}
+
+        <Modal
+          title="Add a representative"
+          open={repModal}
+          onCancel={() => setRepModal(false)}
+          onOk={handleAddRep}
+          okText="Add"
+        >
+          <label>Name</label>
+          <Input value={repName} onChange={(e) => setRepName(e.target.value)} />
+          <label>Roll No</label>
+          <Input value={rollNo} onChange={(e) => setRollNo(e.target.value)} />
+          <label>User ID</label>
+          <Input value={userId} onChange={(e) => setUserId(e.target.value)} />
+          <label>Password</label>
+          <Input.Password
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </Modal>
+
+        {/* Classroom Info */}
+        <h1
+          style={{
+            marginTop: 20,
+            fontSize: 22,
+            fontWeight: 700,
+            fontFamily: "DM Serif Display",
+          }}
+        >
+          Classroom Info
+        </h1>
+        <Button
+          type="primary"
+          style={{
+            margin: "20px 0",
+            paddingTop: 20,
+            paddingBottom: 20,
+            paddingRight: 30,
+            paddingLeft: 30,
+            fontWeight: 500,
+          }}
+          onClick={() => setClassModal(true)}
+          disabled={classData ? true : false}
+          className="custom-login-btn"
+        >
+          Add Classroom
+        </Button>
+        {classData && (
+          <Card
+            key={faculty.classId}
+            title="Classroom"
+            variant="borderless"
+            styles={{
+              title: {
+                fontFamily: "DM Serif Display",
+              },
+            }}
+          >
+            <Descriptions column={{ xs: 1, sm: 1, md: 1, xl: 1, xxl: 1 }}>
+              <Descriptions.Item label="Building Name">
+                {classData.room.buildingName}
+              </Descriptions.Item>
+              <Descriptions.Item label="Room No">
+                {classData.room.roomNo}
+              </Descriptions.Item>
+              <Descriptions.Item label="Capacity">
+                {classData.room.capacity}
+              </Descriptions.Item>
+              <Descriptions.Item label="Projector">
+                {classData.room.projector ? "Available" : "Not Available"}
               </Descriptions.Item>
             </Descriptions>
-
-            {/* Representative Info */}
-            <h1 style={{ fontSize: 20, marginTop: 20 }}>Representative Info</h1>
             <Button
-              type="primary"
-              style={{ margin: "20px 0" }}
-              onClick={() => setRepModal(true)}
-              disabled={
-                faculty && faculty.representatives.length >= 2 ? true : false
-              }
-            >
-              Add Representative
-            </Button>
-
-            {faculty && (
-              <FacultyRepresentatives
-                faculty={faculty}
-                fetchFacultyData={fetchFacultyData}
-                openNotificationWithIcon={openNotificationWithIcon}
-              />
-            )}
-
-            <Modal
-              title="Add a representative"
-              open={repModal}
-              onCancel={() => setRepModal(false)}
-              onOk={handleAddRep}
-              okText="Add"
-            >
-              <label>Name</label>
-              <Input
-                value={repName}
-                onChange={(e) => setRepName(e.target.value)}
-              />
-              <label>Roll No</label>
-              <Input
-                value={rollNo}
-                onChange={(e) => setRollNo(e.target.value)}
-              />
-              <label>User ID</label>
-              <Input
-                value={userId}
-                onChange={(e) => setUserId(e.target.value)}
-              />
-              <label>Password</label>
-              <Input.Password
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </Modal>
-
-            {/* Classroom Info */}
-            <h1 style={{ fontSize: 20, marginTop: 20 }}>Classroom Info</h1>
-            <Button
-              type="primary"
-              style={{ margin: "20px 0" }}
-              onClick={() => setClassModal(true)}
-              disabled={classData ? true : false}
-            >
-              Add Classroom
-            </Button>
-            {classData && (
-              <Card
-                key={faculty.classId}
-                title="Classroom"
-                variant="borderless"
-              >
-                <Descriptions column={{ xs: 1, sm: 1, md: 1, xl: 1, xxl: 1 }}>
-                  <Descriptions.Item label="Building Name">
-                    {classData.room.buildingName}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Room No">
-                    {classData.room.roomNo}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Capacity">
-                    {classData.room.capacity}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Projector">
-                    {classData.room.projector ? "Available" : "Not Available"}
-                  </Descriptions.Item>
-                </Descriptions>
-                <Button
-                  danger
-                  style={{ marginTop: 16 }}
-                  onClick={() => {
-                    const token = localStorage.getItem("jwt");
-                    if (!token) {
-                      navigate("/login", { replace: true });
-                      return;
+              danger
+              style={{ marginTop: 16 }}
+              onClick={() => {
+                const token = localStorage.getItem("jwt");
+                if (!token) {
+                  navigate("/login", { replace: true });
+                  return;
+                }
+                const bookingId = classData.id;
+                axios
+                  .delete(
+                    `http://localhost:8080/api/booking/faculty/${bookingId}`,
+                    {
+                      headers: {
+                        Authorization: `Bearer ${token}`,
+                      },
                     }
-                    const bookingId = classData.id;
-                    axios
-                      .delete(
-                        `http://localhost:8080/api/booking/faculty/${bookingId}`,
-                        {
-                          headers: {
-                            Authorization: `Bearer ${token}`,
-                          },
-                        }
-                      )
-                      .then((d) => {
-                        openNotificationWithIcon(
-                          "success",
-                          "Success",
-                          "Classroom deleted successfully"
-                        );
-                        fetchFacultyData();
-                      })
-                      .catch((e) =>
-                        openNotificationWithIcon(
-                          "error",
-                          "Error",
-                          "Failed to delete classroom"
-                        )
-                      );
-                  }}
-                >
-                  Delete
-                </Button>
-              </Card>
-            )}
-
-            <Modal
-              title="Add classroom"
-              open={classModal}
-              onCancel={() => setClassModal(false)}
-              onOk={handleAddClassroom}
-              okText="Add"
+                  )
+                  .then((d) => {
+                    openNotificationWithIcon(
+                      "success",
+                      "Success",
+                      "Classroom deleted successfully"
+                    );
+                    fetchFacultyData();
+                  })
+                  .catch((e) =>
+                    openNotificationWithIcon(
+                      "error",
+                      "Error",
+                      "Failed to delete classroom"
+                    )
+                  );
+              }}
+              className="custom-delete-btn"
             >
-              <label>Select Building</label>
-              <Select
-                placeholder="Select Building"
-                value={selectedBuilding || undefined}
-                onChange={(val) => setSelectedBuilding(val)}
-                options={[
-                  { label: "Red Building", value: "rb" },
-                  { label: "Knowledge Park", value: "kp" },
-                ]}
-                style={{ width: "100%", marginBottom: 15 }}
-              />
-              <label>Select Room</label>
-              <Select
-                placeholder="Select Room"
-                value={selectedRoom || undefined}
-                onChange={(val) => setSelectedRoom(val)}
-                options={roomsList.map((r) => ({
-                  label: r.roomNo,
-                  value: r.roomId,
-                }))}
-                style={{ width: "100%", marginBottom: 15 }}
-              />
+              Delete
+            </Button>
+          </Card>
+        )}
+        {/* <div>
+          <h1
+            className="font-dm text-black mt-10 mb-5 font-bold"
+            style={{
+              fontSize: 22,
+            }}
+          >
+            Assess Period Booking
+          </h1>
+          <Button
+            type="primary"
+            style={{
+              marginBottom: 10,
+              paddingTop: 20,
+              paddingBottom: 20,
+              paddingRight: 30,
+              paddingLeft: 30,
+              fontWeight: 500,
+            }}
+            onClick={() => setAssessPeriodModal(true)}
+            //disabled={classData ? true : false}
+            className="custom-login-btn"
+          >
+            Add Assess Period
+          </Button>
+        </div> */}
 
-              {selectedRoomInfo && (
-                <Descriptions bordered column={1} style={{ marginTop: 20 }}>
-                  <Descriptions.Item label="Building">
-                    {selectedRoomInfo.buildingName}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Room No">
-                    {selectedRoomInfo.roomNo}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Capacity">
-                    {selectedRoomInfo.capacity}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Projector">
-                    {selectedRoomInfo.projector ? "Available" : "Not Available"}
-                  </Descriptions.Item>
-                </Descriptions>
-              )}
-            </Modal>
+        <Modal
+          title="Add classroom"
+          open={classModal}
+          onCancel={() => setClassModal(false)}
+          onOk={handleAddClassroom}
+          okText="Add"
+        >
+          <label>Select Building</label>
+          <Select
+            placeholder="Select Building"
+            value={selectedBuilding || undefined}
+            onChange={(val) => setSelectedBuilding(val)}
+            options={[
+              { label: "Red Building", value: "rb" },
+              { label: "Knowledge Park", value: "kp" },
+            ]}
+            style={{ width: "100%", marginBottom: 15 }}
+          />
+          <label>Select Room</label>
+          <Select
+            placeholder="Select Room"
+            value={selectedRoom || undefined}
+            onChange={(val) => setSelectedRoom(val)}
+            options={roomsList.map((r) => ({
+              label: r.roomNo,
+              value: r.roomId,
+            }))}
+            style={{ width: "100%", marginBottom: 15 }}
+          />
+
+          {selectedRoomInfo && (
+            <Descriptions bordered column={1} style={{ marginTop: 20 }}>
+              <Descriptions.Item label="Building">
+                {selectedRoomInfo.buildingName}
+              </Descriptions.Item>
+              <Descriptions.Item label="Room No">
+                {selectedRoomInfo.roomNo}
+              </Descriptions.Item>
+              <Descriptions.Item label="Capacity">
+                {selectedRoomInfo.capacity}
+              </Descriptions.Item>
+              <Descriptions.Item label="Projector">
+                {selectedRoomInfo.projector ? "Available" : "Not Available"}
+              </Descriptions.Item>
+            </Descriptions>
+          )}
+        </Modal>
+        {/* <Modal
+          title="Add Assess Period Booking Allowance"
+          open={assessPeriodModal}
+          onCancel={() => setAssessPeriodModal(false)}
+          onOk={handleAddAssessPeriodBookingAllowance}
+          okText="Add"
+        >
+          <DatePicker
+            title="From Date"
+            placeholder="Select from date"
+            onChange={(date, dateString) => setFromDate(dateString)}
+            style={{ marginBottom: 10, display: "block" }}
+          />
+          <DatePicker
+            title="To Date"
+            placeholder="Select to date"
+            onChange={(date, dateString) => setToDate(dateString)}
+            style={{ marginBottom: 10, display: "block" }}
+          />
+          <div className="block">
+            <span style={{ marginRight: 10 }}>Select Periods</span>
+            <Select
+              title="Periods"
+              mode="multiple"
+              options={periodOptions}
+              placeholder="Select Periods"
+              onChange={(vals) => setPeriods(vals as number[])}
+              style={{ width: 150 }}
+            />
           </div>
-        </Content>
-        <Footer>Room Booking © 2025</Footer>
-      </Layout>
+        </Modal> */}
+      </div>
     </Context.Provider>
   );
 };

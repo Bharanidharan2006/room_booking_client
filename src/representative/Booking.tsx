@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Button,
   Card,
@@ -10,6 +10,7 @@ import {
   Modal,
   Select,
   message,
+  notification,
 } from "antd";
 import axios from "axios";
 import "./representative.css";
@@ -17,7 +18,9 @@ import HeaderComponent from "../faculty/components/HeaderComponent";
 import { useNavigate } from "react-router-dom";
 import { RoomAvailability } from "./RoomAvailability";
 
-const { Header, Content, Footer } = Layout;
+type NotificationType = "success" | "info" | "warning" | "error";
+
+const Context = React.createContext({ name: "Default" });
 
 const periodOptions = Array.from({ length: 8 }, (_, i) => ({
   label: i + 1,
@@ -35,10 +38,21 @@ export const Booking = () => {
   const [building, setBuilding] = useState<string | undefined>(undefined);
   const [date, setDate] = useState<string | null>(null);
   const [periods, setPeriods] = useState<number[]>([]);
-
+  const contextValue = useMemo(() => ({ name: "Ant Design" }), []);
   // Availability data from backend
   const [availabilityData, setAvailabilityData] = useState<any[]>([]);
+  const [api, contextHolder] = notification.useNotification();
 
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    message: string,
+    description: string
+  ) => {
+    api[type]({
+      message,
+      description,
+    });
+  };
   const handleGetAvailability = async () => {
     if (!building || !date || periods.length === 0) {
       message.error("Please select building, date, and periods");
@@ -75,52 +89,64 @@ export const Booking = () => {
   };
 
   return (
-    <Layout>
+    <Context.Provider value={contextValue}>
+      {contextHolder}
       <HeaderComponent />
-      <Content>
-        <div className="container">
-          {/* Selection inputs */}
-          <div className="selection_container">
+
+      <div className="container">
+        <h1 className="font-dm text-2xl text-black font-bold mb-8">
+          Add a Booking
+        </h1>
+        {/* Selection inputs */}
+        <div className="selection_container">
+          <Select
+            title="Building"
+            options={buildingOptions}
+            placeholder="Select a Building"
+            onChange={(val) => setBuilding(val)}
+            style={{ width: 200, marginRight: 10 }}
+          />
+          <DatePicker
+            title="Date"
+            onChange={(date, dateString) => setDate(dateString)}
+            style={{ marginRight: 10 }}
+          />
+          <div style={{ display: "inline-block", marginRight: 10 }}>
+            <span style={{ marginRight: 10 }}>Select Periods</span>
             <Select
-              title="Building"
-              options={buildingOptions}
-              placeholder="Select a Building"
-              onChange={(val) => setBuilding(val)}
-              style={{ width: 200, marginRight: 10 }}
-            />
-            <DatePicker
-              title="Date"
-              onChange={(date, dateString) => setDate(dateString)}
-              style={{ marginRight: 10 }}
-            />
-            <div style={{ display: "inline-block", marginRight: 10 }}>
-              <span style={{ marginRight: 10 }}>Select Periods</span>
-              <Select
-                title="Periods"
-                mode="multiple"
-                options={periodOptions}
-                placeholder="Select Periods"
-                onChange={(vals) => setPeriods(vals as number[])}
-                style={{ width: 150 }}
-              />
-            </div>
-
-            <Button type="primary" onClick={handleGetAvailability}>
-              Get Availability
-            </Button>
-          </div>
-
-          <div className="availability_container">
-            <RoomAvailability
-              rooms={availabilityData}
-              selectedDate={date}
-              selectedPeriods={periods}
-              refreshRooms={handleGetAvailability}
+              title="Periods"
+              mode="multiple"
+              options={periodOptions}
+              placeholder="Select Periods"
+              onChange={(vals) => setPeriods(vals as number[])}
+              style={{ width: 150 }}
             />
           </div>
+
+          <Button
+            type="primary"
+            className="custom-login-btn"
+            style={{
+              paddingInline: 15,
+              paddingBlock: 20,
+              fontWeight: 500,
+            }}
+            onClick={handleGetAvailability}
+          >
+            Get Availability
+          </Button>
         </div>
-      </Content>
-      <Footer>Room Booking © 2025</Footer>
-    </Layout>
+
+        <div className="availability_container">
+          <RoomAvailability
+            rooms={availabilityData}
+            selectedDate={date}
+            selectedPeriods={periods}
+            refreshRooms={handleGetAvailability}
+            openNotificationWithIcon={openNotificationWithIcon}
+          />
+        </div>
+      </div>
+    </Context.Provider>
   );
 };
