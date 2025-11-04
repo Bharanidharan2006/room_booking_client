@@ -4,8 +4,11 @@ import { Booking } from "./representative/Booking";
 import { Route, Routes } from "react-router-dom";
 import RoleSelection from "./RoleSelection";
 import Login from "./Login";
-import Hero from "./Hero";
+//import Hero from "./Hero";
 import { HeroAlt } from "./HeroAlt";
+import FacultyAdvisorForm from "./admin/FacultyAdvisorForm";
+import CreateClass from "./admin/createClass";
+import AddRoom from "./admin/AddRoom";
 
 function App() {
   return (
@@ -16,6 +19,9 @@ function App() {
       <Route path="/faculty/home" element={<Home />} />
       <Route path="/rep/home" element={<RepHome />} />
       <Route path="/rep/bookings/:repId/:classId" element={<Booking />} />
+      <Route path="/admin/add/faculty" element={<FacultyAdvisorForm />} />
+      <Route path="/admin/add/class" element={<CreateClass />} />
+      <Route path="/admin/add/room" element={<AddRoom />} />
     </Routes>
   );
 }
