@@ -1,8 +1,31 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import logoUrl from "./assets/logo.png";
+import axios from "axios";
 
 export const HeroAlt = () => {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const token = localStorage.getItem("jwt");
+    if (!token) {
+      navigate("/", { replace: true });
+      return;
+    }
+    axios
+      .get("http://localhost:8080/api/booking/token", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then((d) => {
+        console.log(d);
+        if (d.data === "Representative") {
+          navigate("/rep/home", { replace: true });
+        } else {
+          navigate("/faculty/home", { replace: true });
+        }
+      });
+  }, []);
   return (
     <>
       <nav className="min-h-20 flex justify-between pr-14 pl-14 items-center">

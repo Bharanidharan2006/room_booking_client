@@ -6,6 +6,7 @@ import axios from "axios";
 interface Booking {
   capacity: number;
   classes: { className: string; classId: number }[];
+  facultyAdvisor: any;
 }
 
 type NotificationType = "success" | "info" | "warning" | "error";
@@ -49,16 +50,16 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
     if (!room.bookings || room.bookings.length === 0) {
       return room.capacity;
     }
-    const bookedCapacity = room.bookings.reduce(
-      (sum, booking) => sum + booking.capacity,
-      0
-    );
+    const bookedCapacity = room.bookings
+      .filter((b) => b.facultyAdvisor == null)
+      .reduce((sum, booking) => sum + booking.capacity, 0);
     return Math.max(room.capacity - bookedCapacity, 0);
   };
 
   const getBookedBy = (room: Room) => {
     if (!room.bookings || room.bookings.length === 0) return "None";
     return room.bookings
+      .filter((b) => b.facultyAdvisor == null)
       .flatMap((b) => b.classes.map((c) => c.className))
       .join(", ");
   };

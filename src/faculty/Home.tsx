@@ -84,6 +84,8 @@ export const Home = () => {
       })
       .then((d) => {
         setFaculty(d.data);
+        console.log(d.data);
+
         axios
           .get("http://localhost:8080/api/booking/faculty", {
             headers: {
@@ -174,7 +176,45 @@ export const Home = () => {
       });
   };
 
-  const handleAddAssessPeriodBookingAllowance = () => {};
+  const handleAddAssessPeriodBookingAllowance = () => {
+    const payload = {
+      periods: periods,
+      fromDate: fromDate,
+      toDate: toDate,
+    };
+
+    const token = localStorage.getItem("jwt");
+    if (!token) {
+      navigate("/", { replace: true });
+      return;
+    }
+
+    axios
+      .post("http://localhost:8080/api/booking/faculty/assess", payload, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then((d) => {
+        openNotificationWithIcon(
+          "success",
+          "Success",
+          "Assess Period Booking Allowance added successfully"
+        );
+        setAssessPeriodModal(false);
+        setFromDate(null);
+        setToDate(null);
+        setPeriods([]);
+        fetchFacultyData();
+      })
+      .catch((e) => {
+        openNotificationWithIcon(
+          "error",
+          "Error",
+          "Error in adding assess period allowance"
+        );
+      });
+  };
 
   const handleAddClassroom = () => {
     if (!selectedRoom) {
@@ -408,7 +448,7 @@ export const Home = () => {
             </Button>
           </Card>
         )}
-        {/* <div>
+        <div>
           <h1
             className="font-dm text-black mt-10 mb-5 font-bold"
             style={{
@@ -427,13 +467,76 @@ export const Home = () => {
               paddingLeft: 30,
               fontWeight: 500,
             }}
+            disabled={faculty && faculty.assess ? true : false}
             onClick={() => setAssessPeriodModal(true)}
             //disabled={classData ? true : false}
             className="custom-login-btn"
           >
             Add Assess Period
           </Button>
-        </div> */}
+          {faculty && faculty.assess && (
+            <Card
+              key={faculty.classId}
+              title="Assess Period Booking Allowance"
+              variant="borderless"
+              styles={{
+                title: {
+                  fontFamily: "DM Serif Display",
+                },
+              }}
+            >
+              <Descriptions column={{ xs: 1, sm: 1, md: 1, xl: 1, xxl: 1 }}>
+                <Descriptions.Item label="From Date">
+                  {faculty.fromDate}
+                </Descriptions.Item>
+                <Descriptions.Item label="To Date">
+                  {faculty.toDate}
+                </Descriptions.Item>
+                <Descriptions.Item label="Periods">
+                  {faculty.periods.join(", ")}
+                </Descriptions.Item>
+              </Descriptions>
+              <Button
+                style={{ marginTop: 16 }}
+                onClick={() => {
+                  const token = localStorage.getItem("jwt");
+                  if (!token) {
+                    navigate("/login", { replace: true });
+                    return;
+                  }
+
+                  axios
+                    .delete(
+                      `http://localhost:8080/api/booking/faculty/assess`,
+                      {
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                        },
+                      }
+                    )
+                    .then((d) => {
+                      openNotificationWithIcon(
+                        "success",
+                        "Success",
+                        "Assess period booking allowance deleted successfully!"
+                      );
+                      fetchFacultyData();
+                    })
+                    .catch((e) =>
+                      openNotificationWithIcon(
+                        "error",
+                        "Error",
+                        "Failed to delete assess period booking allowance."
+                      )
+                    );
+                }}
+                className="custom-delete-btn"
+              >
+                Delete
+              </Button>
+            </Card>
+          )}
+        </div>
 
         <Modal
           title="Add classroom"
@@ -482,7 +585,7 @@ export const Home = () => {
             </Descriptions>
           )}
         </Modal>
-        {/* <Modal
+        <Modal
           title="Add Assess Period Booking Allowance"
           open={assessPeriodModal}
           onCancel={() => setAssessPeriodModal(false)}
@@ -512,7 +615,7 @@ export const Home = () => {
               style={{ width: 150 }}
             />
           </div>
-        </Modal> */}
+        </Modal>
       </div>
     </Context.Provider>
   );
